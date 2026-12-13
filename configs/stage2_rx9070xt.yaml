@@ -1,0 +1,26 @@
+# Stage 2 (Method C): ResidualHiddenProjector (+ optional Talker LoRA) training on RX 9070 XT
+# Runs with ONLY Qwen3-TTS 0.6B + ResidualHiddenProjector (~4-5 GiB VRAM) using cached Gemma 4 hidden states.
+
+talker_model_id: "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"
+speaker: "ono_anna"
+language: "japanese"
+
+train_cache: "data/stage2_cache/train.pt"
+val_cache: "data/stage2_cache/val.pt"
+output_dir: "checkpoints/yachi_stage2_projector"
+
+thinker_dim: 3840
+bottleneck_dim: 1024
+init_gate: 0.0
+use_talker_lora: false
+talker_lora_r: 8
+talker_lora_alpha: 16
+
+epochs: 6
+max_steps: -1
+grad_accum_steps: 4
+learning_rate: 3.0e-4
+weight_decay: 0.01
+max_grad_norm: 1.0
+seed: 42
+log_every: 20

@@ -1,0 +1,37 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Nix
+result
+result-*
+.direnv/
+
+# Models / Datasets / Checkpoints / Logs
+/checkpoints/
+/outputs/
+/runs/
+/wandb/
+/data/
+/cache/
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.gguf
+*.wav
+*.flac
+*.mp3
+
+# Env / IDE
+.env
+.env.local
+.vscode/
+.idea/

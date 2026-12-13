@@ -1,0 +1,42 @@
+# Stage 1 v2: Dense-text (80 ms/tok) + Balanced Assistant/DailyTalk/Real-2ch QLoRA on RX 9070 XT
+
+model_id: "cache/gemma-4-12B-it-nf4"
+train_manifest: "data/yachi_ja_v2/train.jsonl"
+val_manifest: "data/yachi_ja_v2/val.jsonl"
+output_dir: "checkpoints/yachi_stage1_v2"
+
+# Dense 12.5 Hz text emission inside <SPEAK>/<BC> spans + random mic gain/noise augmentation
+max_ticks: 180
+dense_text: true
+audio_augment: true
+non_sil_loss_weight: 4.0
+ctrl_loss_weight: 12.0
+
+# LoRA + selective control-token tuning (<unused0>..3)
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+  - "q_proj"
+  - "k_proj"
+  - "v_proj"
+  - "o_proj"
+  - "gate_proj"
+  - "up_proj"
+  - "down_proj"
+train_control_tokens: true
+
+# Effective batch = 4; 1000 steps ≈ ~2.2 h on RX 9070 XT (~1.2-1.5 epochs on ~3,400 curated windows)
+batch_size: 1
+grad_accum_steps: 4
+epochs: 3
+max_steps: 1000
+learning_rate: 1.5e-4
+weight_decay: 0.01
+warmup_ratio: 0.06
+max_grad_norm: 1.0
+seed: 42
+log_every: 10
+eval_every: 100
+max_eval_samples: 48
+save_every: 200

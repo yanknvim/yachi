@@ -1,0 +1,42 @@
+# Stage 1: Gemma 4 12B Full-Duplex QLoRA config tuned for RX 9070 XT (16 GB VRAM)
+# Uses local pre-quantized NF4 cache (create via `uv run python scripts/prepare_nf4_cache.py`)
+# to avoid 24 GB BF16 load spikes; you can also point this to "google/gemma-4-12B-it".
+
+model_id: "cache/gemma-4-12B-it-nf4"
+train_manifest: "data/yachi_ja/train.jsonl"
+val_manifest: "data/yachi_ja/val.jsonl"
+output_dir: "checkpoints/yachi_stage1_qlora"
+
+# 80 ms tick window per sample (180 ticks = 14.4s = ~580 tokens -> fits ~12 GiB peak VRAM)
+max_ticks: 180
+non_sil_loss_weight: 4.0
+ctrl_loss_weight: 12.0
+
+# LoRA + selective control-token tuning (<unused0>..3)
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+  - "q_proj"
+  - "k_proj"
+  - "v_proj"
+  - "o_proj"
+  - "gate_proj"
+  - "up_proj"
+  - "down_proj"
+train_control_tokens: true
+
+# Optimization (effective batch = batch_size * grad_accum_steps = 4; 300 steps ≈ 40 min on RX 9070 XT)
+batch_size: 1
+grad_accum_steps: 4
+epochs: 3
+max_steps: 300  # set -1 for full epochs
+learning_rate: 2.0e-4
+weight_decay: 0.01
+warmup_ratio: 0.05
+max_grad_norm: 1.0
+seed: 42
+log_every: 5
+eval_every: 50
+max_eval_samples: 32
+save_every: 50
